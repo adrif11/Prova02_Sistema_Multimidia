@@ -1,20 +1,6 @@
 /*
  * transmissor_video.c - Transmissor de vídeo (MPEG-TS/H.264 sobre UDP) com exibição local.
  *
- * Mesma pipeline do servidor.c, com um tee para mostrar localmente o que está sendo transmitido:
- *
- *                                                ┌─> queue -> videoconvert -> autovideosink                       (exibição local)
- *   videotestsrc -> capsfilter -> videoconvert -> tee
- *                                                └─> queue -> x264enc -> h264parse -> mpegtsmux -> udpsink        (transmissão)
- *
- *   videotestsrc : uma única fonte (bola animada), gerada em tempo real (is-live)
- *   capsfilter   : resolução e quadros por segundo escolhidos (parâmetros de qualidade)
- *   tee          : copia o mesmo fluxo para os dois ramos
- *   queue        : cada ramo do tee tem sua própria thread (sem ela, um ramo trava o outro)
- *   x264enc      : tune=zerolatency, speed-preset=ultrafast, bitrate (parâmetro de qualidade) e
- *                  key-int-max (= FPS: um quadro completo por segundo)
- *   h264parse: config-interval=-1     mpegtsmux: alignment=7     udpsink: host, port e sync=false
- *
  * Uso: transmissor_video [host] [porta] [largura] [altura] [fps] [bitrate_kbps]
  *      (padrão: 127.0.0.1 5000 640 360 25 500)
  */
