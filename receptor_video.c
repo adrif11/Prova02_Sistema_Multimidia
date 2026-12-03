@@ -1,22 +1,6 @@
 /*
  * receptor_video.c - Receptor de vídeo (MPEG-TS/H.264 sobre UDP) que exibe e grava a transmissão.
  *
- * Mesma pipeline do cliente.c, com um tee para gravar um registro em arquivo:
- *
- *                                       ┌─> queue -> avdec_h264 -> videoconvert -> autovideosink     (exibição)
- *   udpsrc -> tsdemux -> h264parse -> tee
- *                                       └─> queue -> matroskamux -> filesink                         (registro)
- *
- *   udpsrc     : port, caps video/mpegts e reuse=FALSE (porta ocupada vira erro)
- *   tsdemux    : seus pads só aparecem quando o fluxo é analisado, então a ligação com o h264parse é feita
- *                no sinal "pad-added"
- *   tee        : copia o H.264 para os dois ramos; a gravação não recodifica (guarda o vídeo como chegou)
- *   matroskamux: empacota o H.264 em um arquivo .mkv     filesink: grava no disco (location)
- *
- * Encerramento adequado (Ctrl+C): o programa não para na hora. Ele envia EOS (fim do fluxo) à pipeline e
- * espera a mensagem EOS no bus: assim o matroskamux escreve o final do arquivo (duração e índice) antes
- * de a pipeline ir para NULL e os recursos serem liberados.
- *
  * Uso: receptor_video [porta] [arquivo]     (padrão: 5000 gravacao.mkv)
  */
 #include <gst/gst.h>
